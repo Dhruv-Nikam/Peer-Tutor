@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "Peer Tutoring Exchange API",
+    "_postman_id": "a6f2e2b4-7b65-4e92-8e1a-1234567890ab",
+    "description": "Demo collection for Auth and SessionRequestController endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "learnerToken", "value": "" },
+    { "key": "tutorToken", "value": "" },
+    { "key": "slotId", "value": "1" },
+    { "key": "requestId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as Learner 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('learnerToken', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"learner1@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login as Java Tutor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.collectionVariables.set('tutorToken', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tutor.java@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register New Learner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"learner3@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"LEARNER\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Session Requests",
+      "item": [
+        {
+          "name": "Create Session Request (Learner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.id) { pm.collectionVariables.set('requestId', res.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{learnerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slotId\": {{slotId}},\n  \"topic\": \"Java Streams, Optionals, and JPA Locking\"\n}"
+            },
+            "url": "{{baseUrl}}/api/session-requests"
+          }
+        },
+        {
+          "name": "Get My History (Learner)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{learnerToken}}" }],
+            "url": "{{baseUrl}}/api/session-requests/me"
+          }
+        },
+        {
+          "name": "Get My History (Tutor, filtered)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tutorToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/session-requests/me?status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "session-requests", "me"],
+              "query": [{ "key": "status", "value": "PENDING" }]
+            }
+          }
+        },
+        {
+          "name": "Accept Session Request (Owning Tutor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tutorToken}}" }],
+            "url": "{{baseUrl}}/api/session-requests/{{requestId}}/accept"
+          }
+        },
+        {
+          "name": "Decline Session Request (Owning Tutor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tutorToken}}" }],
+            "url": "{{baseUrl}}/api/session-requests/{{requestId}}/decline"
+          }
+        },
+        {
+          "name": "Cancel Session Request (Participant)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{learnerToken}}" }],
+            "url": "{{baseUrl}}/api/session-requests/{{requestId}}/cancel"
+          }
+        },
+        {
+          "name": "Complete Session Request (Owning Tutor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tutorToken}}" }],
+            "url": "{{baseUrl}}/api/session-requests/{{requestId}}/complete"
+          }
+        }
+      ]
+    }
+  ]
+}
